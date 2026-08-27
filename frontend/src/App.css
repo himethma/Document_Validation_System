@@ -1,3 +1,100 @@
+/* ---------------------------------------------------
+   NEW STYLES FOR DETAILED SECTION AUDITS (DVS-3)
+--------------------------------------------------- */
+
+/* Map the generic container to your beautiful card style */
+.container {
+    max-width: 900px;
+    margin: 50px auto;
+    border-radius: 28px;
+    padding: 35px;
+    background: #0b2036;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
+    text-align: center;
+}
+
+.upload-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.results-panel {
+    margin-top: 40px;
+    text-align: left;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: 30px;
+}
+
+.results-panel h2 {
+    font-size: 30px;
+    margin-top: 0;
+}
+
+.scores {
+    display: flex;
+    justify-content: space-around;
+    background: #132b43;
+    border: 1px solid #31516f;
+    padding: 20px;
+    border-radius: 18px;
+    margin: 25px 0;
+    font-size: 18px;
+    font-weight: bold;
+    color: #c5f7f2;
+}
+
+.results-panel h3 {
+    color: #bdeee9;
+    margin-bottom: 20px;
+    font-size: 24px;
+}
+
+/* Individual Section Cards */
+.audit-card {
+    background: #142c44;
+    padding: 20px;
+    border-radius: 18px;
+    margin-bottom: 15px;
+    border-left: 8px solid #8a8f98;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    transition: transform 0.15s;
+}
+
+.audit-card:hover {
+    transform: scale(1.01);
+}
+
+.audit-card h4 {
+    margin: 0 0 10px 0;
+    font-size: 20px;
+    color: white;
+}
+
+.audit-card p {
+    margin: 5px 0;
+    color: #b9d8d8;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* Dynamic Status Borders to match your existing theme */
+.audit-card.accept {
+    border-left-color: #08a85f; /* Green */
+}
+
+.audit-card.incomplete {
+    border-left-color: #ffb020; /* Yellow */
+}
+
+.audit-card.missing {
+    border-left-color: #ff3b3b; /* Red */
+}
+
+
+
+
 * {
     box-sizing: border-box;
 }
