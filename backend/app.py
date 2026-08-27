@@ -55,13 +55,12 @@ async def validate_uploaded_document(
     if not extracted_text:
         return {
             "predicted_category": "N/A",
-            "confidence": 0,
+            "overall_decision": "REJECT",
+            "confidence_score": 0,
             "structure_score": 0,
             "content_score": 0,
-            "decision": "REJECT",
-            "reason": "No extractable text found. File may be empty, scanned, corrupted, or password-protected.",
-            "missing_sections": [],
-            "is_spam_or_irrelevant": True,
+            "summary_reason": "No extractable text found. File may be empty, scanned, corrupted, or password-protected.",
+            "sections_audit": []
         }
 
     result = validate_document(category, extracted_text)
