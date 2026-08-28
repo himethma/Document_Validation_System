@@ -1,17 +1,11 @@
-
-
 import os
 import re
 import json
-from google import genai
-from google.genai import types
-from dotenv import load_dotenv
+import ollama
 
 from text_extractor import extract_text
 
-load_dotenv()
-
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:7b")
 
 # ---------------------------------------------------------------------------
 # Reference documents (gold standards).
@@ -25,9 +19,6 @@ client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 # where <CATEGORY_CODE> matches the category value the frontend sends
 # (e.g. "FRD", "PRD", "HLD", "R&D", "Release Notes"). On the next server
 # restart it will show up as a supported category automatically.
-#
-# Example current files: FRD_Template.pdf, HLD_Template.pdf, LLD_Template.pdf,
-# PRD_Template.pdf, SRS_Template.pdf, STD_Template.pdf
 # ---------------------------------------------------------------------------
 REFERENCE_DIR = "references"
 TEMPLATE_FILENAME_PATTERN = re.compile(r"^(.+)_Template\.(pdf|docx)$", re.IGNORECASE)
@@ -71,6 +62,7 @@ def load_references():
 
     loaded = ", ".join(sorted(_reference_cache.keys())) or "none"
     print(f"[reference] {len(_reference_cache)} template(s) ready: {loaded}")
+    print(f"[ollama] Using model: {OLLAMA_MODEL}")
 
 
 def get_reference_text(category: str) -> str:
@@ -87,7 +79,6 @@ def supported_categories():
 
 
 def validate_document(selected_category: str, extracted_text: str):
-    # Only categories with a loaded reference template are supported right now.
     if not is_supported(selected_category):
         return {
             "predicted_category": "N/A",
@@ -251,38 +242,32 @@ or "REJECT" are valid.
 ============================================================
 STEP 7 - OUTPUT
 ============================================================
-Return ONLY the following JSON object. No markdown, no code fences, no
-commentary before or after it, and no extra keys:
+Return ONLY valid JSON with exactly these keys and no other text:
 
 {{
-  "predicted_category": "Your genuine best guess at the document's real type, independent of {selected_category}",
+  "predicted_category": "your best guess at the document type",
   "confidence": 0,
   "structure_score": 0,
   "content_score": 0,
-  "decision": "ACCEPT | REJECT",
-  "reason": "One or two sentences explaining the decision, referencing structure_score and content_score.",
-  "missing_sections": ["List of checklist sections that were NOT present"],
+  "decision": "ACCEPT or REJECT",
+  "reason": "One or two sentences explaining the decision.",
+  "missing_sections": ["list of checklist sections that were NOT present"],
   "is_spam_or_irrelevant": false
 }}
 
-Be exact and consistent. If you were given this exact same pair of
-documents again, you must produce this exact same JSON output.
+Do not include markdown, code fences, or any text outside the JSON object.
 """
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            temperature=0,        # no randomness in sampling
-            top_p=1,
-            top_k=1,              # always pick the single most likely token
-            seed=42,              # fixed seed for extra reproducibility
-            response_mime_type="application/json",  # guarantees clean JSON, no ```json fences
-        ),
+    response = ollama.chat(
+        model=OLLAMA_MODEL,
+        messages=[{"role": "user", "content": prompt}],
+        format="json",
+        options={"temperature": 0, "seed": 42},
     )
 
-    result_text = response.text.strip()
+    result_text = response.message.content.strip()
 
+    # Strip any accidental markdown fences the model may add despite format="json"
     if result_text.startswith("```json"):
         result_text = result_text.replace("```json", "").replace("```", "").strip()
     elif result_text.startswith("```"):
@@ -290,9 +275,7 @@ documents again, you must produce this exact same JSON output.
 
     result = json.loads(result_text)
 
-    # Safety net: the system is strictly binary now. If the model ever
-    # slips and returns something other than ACCEPT/REJECT, force REJECT
-    # rather than let an unexpected value through.
+    # Safety net: force REJECT if the model returns an unexpected decision value.
     if result.get("decision") not in ("ACCEPT", "REJECT"):
         result["decision"] = "REJECT"
 
