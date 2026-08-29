@@ -82,7 +82,7 @@ def validate_document(selected_category: str, extracted_text: str):
     reference_text = get_reference_text(selected_category)
 
     prompt = f"""You are a strict QA auditor for software engineering documentation.
-Compare the USER DOCUMENT against the REQUIRED REFERENCE SECTIONS for a {selected_category}.
+Compare the USER DOCUMENT against the REQUIRED REFERENCE TEMPLATE for a {selected_category}.
 
 REFERENCE TEMPLATE ({selected_category}):
 {reference_text[:12000]}
@@ -90,7 +90,11 @@ REFERENCE TEMPLATE ({selected_category}):
 USER SUBMISSION:
 {extracted_text[:12000]}
 
-Audit each required section individually. Check if the user submission contains real, specific project content for each required section rather than unedited placeholder text. Return the results strictly adhering to the JSON schema.
+CRITICAL SCORING INSTRUCTIONS:
+1. SCORING IS MANDATORY. You MUST assign a realistic integer between 1 and 100 for `confidence_score`, `structure_score`, and `content_score`.
+2. For each SectionAudit, you MUST calculate and assign a `score` between 1 and 100.
+3. DO NOT output 0 for any score unless the document is literally completely blank. Evaluate the quality of the text and assign a logical number (e.g., 85, 40, 95).
+4. Return the results strictly adhering to the JSON schema.
 """
 
     try:
@@ -99,7 +103,7 @@ Audit each required section individually. Check if the user submission contains 
             messages=[{'role': 'user', 'content': prompt}],
             format=ValidationResult.model_json_schema(),
             options={
-                'temperature': 0.0,
+                'temperature': 0.2,
                 'seed': 42,
                 'num_thread': 8
             }
