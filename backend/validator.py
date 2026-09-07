@@ -103,7 +103,7 @@ CRITICAL SCORING INSTRUCTIONS:
             messages=[{'role': 'user', 'content': prompt}],
             format=ValidationResult.model_json_schema(),
             options={
-                'temperature': 0.2,
+                'temperature': 0.1,
                 'seed': 42,
                 'num_thread': 8
             }
