@@ -1,3 +1,8 @@
+# Environments
+venv/
+.venv/
+env/
+
 # Python
 __pycache__/
 *.py[cod]
@@ -5,13 +10,20 @@ __pycache__/
 *.pyd
 .pytest_cache/
 
-# Environment files
+# Node & React Frontend
+node_modules/
+build/
+dist/
+
+# Environment Variables & Secrets
 .env
+.env.local
 backend/.env
 
-# Backend runtime output
+# Project Specific
 backend/uploads/
 
-# Frontend dependencies and build output
-frontend/node_modules/
-frontend/dist/
+# OS & Editor
+.vscode/
+.idea/
+.DS_Store

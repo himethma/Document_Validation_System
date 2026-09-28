@@ -1,24 +1,26 @@
 import pymupdf4llm
 from docx import Document
 
+
 def extract_text(file_path: str, filename: str) -> str:
-    # 1. Handle PDFs using layout-aware Markdown extraction
-    if filename.endswith(".pdf"):
+    """
+    Extracts structured text from documents.
+    PDFs are converted to layout-aware Markdown via PyMuPDF4LLM to preserve 
+    hierarchies and tables for the local Gemma model's context window.
+    """
+    file_ext = filename.lower()
+    
+    if file_ext.endswith(".pdf"):
         try:
-            # Converts the entire PDF into a single Markdown string preserving tables/headings
-            md_text = pymupdf4llm.to_markdown(file_path)
-            return md_text.strip()
-        except Exception as e:
-            print(f"[PDF Extraction Error]: {e}")
+            return pymupdf4llm.to_markdown(file_path).strip()
+        except Exception:
             return ""
 
-    # 2. Handle Word Documents
-    if filename.endswith(".docx"):
+    if file_ext.endswith(".docx"):
         try:
             doc = Document(file_path)
             return "\n".join([p.text for p in doc.paragraphs]).strip()
-        except Exception as e:
-            print(f"[DOCX Extraction Error]: {e}")
+        except Exception:
             return ""
 
     return ""

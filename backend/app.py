@@ -11,7 +11,7 @@ from validator import validate_document, load_references, supported_categories
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Extract + cache all reference documents once when the server starts.
+    """Cache reference templates in memory during server startup."""
     load_references()
     yield
 
@@ -32,11 +32,7 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 @app.get("/supported-categories")
 async def get_supported_categories():
-    """
-    Categories that currently have a reference template loaded
-    (i.e. a matching <CODE>_Template.pdf/docx file exists in references/).
-    The frontend uses this to flag which categories are ready to validate.
-    """
+    """Returns a list of document categories that have an active reference template."""
     return {"supported_categories": supported_categories()}
 
 
@@ -50,7 +46,7 @@ async def validate_uploaded_document(
     with open(file_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
-    extracted_text = extract_text(file_path, file.filename.lower())
+    extracted_text = extract_text(file_path, file.filename)
 
     if not extracted_text:
         return {
@@ -59,9 +55,8 @@ async def validate_uploaded_document(
             "confidence_score": 0,
             "structure_score": 0,
             "content_score": 0,
-            "summary_reason": "No extractable text found. File may be empty, scanned, corrupted, or password-protected.",
+            "summary_reason": "No extractable text found. File may be empty, image-based, corrupted, or password-protected.",
             "sections_audit": []
         }
 
-    result = validate_document(category, extracted_text)
-    return result
+    return validate_document(category, extracted_text)
